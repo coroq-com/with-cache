@@ -6,7 +6,7 @@
     "keywords": ["cache", "caching", "decorator", "proxy", "psr-6"],
     "require": {
         "php": "^8.0",
-        "psr/cache": "^3.0"
+        "psr/cache": "^2.0 || ^3.0"
     },
     "require-dev": {
         "phpunit/phpunit": "^9.0"
