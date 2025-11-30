@@ -1,6 +1,6 @@
 # coroq/with-cache
 
-A trait for creating type-safe caching decorators in PHP. Caches method return values based on their arguments.
+A trait for building type-safe caching wrappers.
 
 ## Requirements
 
@@ -65,10 +65,8 @@ $user = $repository->findById(2);  // different argument, calls database
 
 ## Benefits
 
-- **Type safety** - Your IDE and static analyzers understand the code. No magic methods.
-- **Separation of concerns** - Origin class stays clean. No cache logic mixed with business logic.
-- **Interface compatibility** - Cached version implements the same interface. Easy to swap in DI container.
-- **Testability** - Test origin without cache. Test caching behavior separately.
+- **Separation of concerns** - The wrapper class adds caching around the original object. The original class can focus on pure business logic without any knowledge of caching.
+- **Respects types** - The wrapper class implements the same interface as the original, with real methods and real type hints. IDE autocompletion works. Static analyzers like PHPStan understand your code. You can swap between cached and non-cached versions in your DI container.
 
 ## Usage
 
@@ -132,9 +130,9 @@ class CachedProductService implements ProductService {
 
     // ...
 
-    protected function getCacheTtl(string $method_name, array $arguments, mixed $result): ?int {
+    protected function getCacheTtl(string $methodName, array $arguments, mixed $result): ?int {
         // return seconds, or null for no expiration
-        return match($method_name) {
+        return match($methodName) {
             'getPopular' => 300,      // 5 minutes
             'getById' => 3600,        // 1 hour
             default => null,
@@ -146,7 +144,7 @@ class CachedProductService implements ProductService {
 TTL can depend on the result:
 
 ```php
-protected function getCacheTtl(string $method_name, array $arguments, mixed $result): ?int {
+protected function getCacheTtl(string $methodName, array $arguments, mixed $result): ?int {
     if ($result === null) {
         return 60;  // cache "not found" briefly
     }
@@ -159,13 +157,23 @@ protected function getCacheTtl(string $method_name, array $arguments, mixed $res
 Override `makeCacheKey()` to customize key generation:
 
 ```php
-protected function makeCacheKey(string $method_name, array $arguments): string {
+protected function makeCacheKey(string $methodName, array $arguments): string {
     // default: sha1(class + method + serialized arguments)
-    return "product.$method_name." . sha1(serialize($arguments));
+    return "product.$methodName." . sha1(serialize($arguments));
 }
 ```
 
 Note: Arguments must be serializable. Closures, resources, and some anonymous classes cannot be used as arguments for cached methods.
+
+### Static Methods
+
+Static methods cannot be cached with this trait. If the original class has static methods, implement them by calling the original directly:
+
+```php
+public static function create(): self {
+    return DatabaseUserRepository::create();
+}
+```
 
 ### Clearing Cache
 
