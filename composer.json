@@ -22,6 +22,8 @@
         }
     },
     "scripts": {
-        "test": "@php vendor/bin/phpunit"
+        "test": "@php vendor/bin/phpunit",
+        "coverage": "@php vendor/bin/phpunit test/ --coverage-html coverage",
+        "coverage-text": "@php vendor/bin/phpunit test/ --coverage-text"
     }
 }

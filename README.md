@@ -44,7 +44,7 @@ class CachedUserRepository implements UserRepository {
         CacheItemPoolInterface $cache,    // PSR-6 cache pool
     ) {
         $this->setCacheOrigin($origin);
-        $this->setCache($cache);
+        $this->setCachePool($cache);
     }
 
     public function findById(int $id): ?User {
@@ -82,7 +82,7 @@ class CachedProductService implements ProductService {
 
     public function __construct(ProductService $origin, CacheItemPoolInterface $cache) {
         $this->setCacheOrigin($origin);
-        $this->setCache($cache);
+        $this->setCachePool($cache);
     }
 
     public function getById(int $id): ?Product {

@@ -16,11 +16,11 @@ trait WithCache {
     return $this->cacheOrigin;
   }
 
-  protected function setCache(CacheItemPoolInterface $cache): void {
-    $this->cachePool = $cache;
+  protected function setCachePool(CacheItemPoolInterface $cachePool): void {
+    $this->cachePool = $cachePool;
   }
 
-  protected function getCache(): CacheItemPoolInterface {
+  protected function getCachePool(): CacheItemPoolInterface {
     return $this->cachePool;
   }
 

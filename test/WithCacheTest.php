@@ -22,7 +22,7 @@ class WithCacheTest extends TestCase {
             use WithCache;
             public function __construct(object $origin, CacheItemPoolInterface $cache) {
                 $this->setCacheOrigin($origin);
-                $this->setCache($cache);
+                $this->setCachePool($cache);
             }
             public function getValue(): string {
                 return $this->withCache();
@@ -48,7 +48,7 @@ class WithCacheTest extends TestCase {
             use WithCache;
             public function __construct(object $origin, CacheItemPoolInterface $cache) {
                 $this->setCacheOrigin($origin);
-                $this->setCache($cache);
+                $this->setCachePool($cache);
             }
             public function getValue(): ?string {
                 return $this->withCache();
@@ -74,7 +74,7 @@ class WithCacheTest extends TestCase {
             use WithCache;
             public function __construct(object $origin, CacheItemPoolInterface $cache) {
                 $this->setCacheOrigin($origin);
-                $this->setCache($cache);
+                $this->setCachePool($cache);
             }
             public function getValue(): string {
                 return $this->withoutCache();
@@ -100,7 +100,7 @@ class WithCacheTest extends TestCase {
             use WithCache;
             public function __construct(object $origin, CacheItemPoolInterface $cache) {
                 $this->setCacheOrigin($origin);
-                $this->setCache($cache);
+                $this->setCachePool($cache);
             }
             public function getValue(int $id): string {
                 return $this->withCache();
@@ -127,7 +127,7 @@ class WithCacheTest extends TestCase {
             use WithCache;
             public function __construct(object $origin, CacheItemPoolInterface $cache) {
                 $this->setCacheOrigin($origin);
-                $this->setCache($cache);
+                $this->setCachePool($cache);
             }
             public function getValue(): string {
                 return $this->withCache();
@@ -155,7 +155,7 @@ class WithCacheTest extends TestCase {
             use WithCache;
             public function __construct(object $origin, CacheItemPoolInterface $cache) {
                 $this->setCacheOrigin($origin);
-                $this->setCache($cache);
+                $this->setCachePool($cache);
             }
             public function getValue(): string {
                 return $this->withCache();
@@ -167,6 +167,50 @@ class WithCacheTest extends TestCase {
 
         $cached->getValue();
         $this->assertTrue($cache->hasItem('custom-key-getValue'));
+    }
+
+    public function testGetCacheOriginReturnsOrigin(): void {
+        $origin = new class {
+            public function getValue(): string {
+                return 'result';
+            }
+        };
+
+        $cache = new InMemoryCachePool();
+        $cached = new class($origin, $cache) {
+            use WithCache;
+            public function __construct(object $origin, CacheItemPoolInterface $cache) {
+                $this->setCacheOrigin($origin);
+                $this->setCachePool($cache);
+            }
+            public function getOrigin(): object {
+                return $this->getCacheOrigin();
+            }
+        };
+
+        $this->assertSame($origin, $cached->getOrigin());
+    }
+
+    public function testGetCachePoolReturnsCache(): void {
+        $origin = new class {
+            public function getValue(): string {
+                return 'result';
+            }
+        };
+
+        $cache = new InMemoryCachePool();
+        $cached = new class($origin, $cache) {
+            use WithCache;
+            public function __construct(object $origin, CacheItemPoolInterface $cache) {
+                $this->setCacheOrigin($origin);
+                $this->setCachePool($cache);
+            }
+            public function getPool(): CacheItemPoolInterface {
+                return $this->getCachePool();
+            }
+        };
+
+        $this->assertSame($cache, $cached->getPool());
     }
 
     public function testCustomTtl(): void {
@@ -181,7 +225,7 @@ class WithCacheTest extends TestCase {
             use WithCache;
             public function __construct(object $origin, CacheItemPoolInterface $cache) {
                 $this->setCacheOrigin($origin);
-                $this->setCache($cache);
+                $this->setCachePool($cache);
             }
             public function getValue(): string {
                 return $this->withCache();
