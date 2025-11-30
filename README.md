@@ -1,6 +1,6 @@
 # coroq/with-cache
 
-A trait for creating type-safe caching decorators in PHP.
+A trait for creating type-safe caching decorators in PHP. Caches method return values based on their arguments.
 
 ## Requirements
 
@@ -14,6 +14,8 @@ composer require coroq/with-cache
 ```
 
 ## Quick Start
+
+Create a caching decorator class that wraps your original class. When a method is called, the result is cached. Subsequent calls with the same arguments return the cached result without calling the origin.
 
 ```php
 <?php
@@ -35,7 +37,7 @@ class DatabaseUserRepository implements UserRepository {
 
 // Caching decorator - implements same interface
 class CachedUserRepository implements UserRepository {
-    use WithCache;
+    use WithCache;  // this library
 
     public function __construct(
         UserRepository $origin,           // the real repository
@@ -58,6 +60,7 @@ $repository = new CachedUserRepository(
 );
 $user = $repository->findById(1);  // calls database
 $user = $repository->findById(1);  // returns cached result
+$user = $repository->findById(2);  // different argument, calls database
 ```
 
 ## Benefits
@@ -121,7 +124,7 @@ public function getById(int $id): ?Product {
 
 ### Custom TTL
 
-Override `getCacheTtl()` to control expiration:
+By default, cached items have no expiration (live until the cache evicts them). Override `getCacheTtl()` to control expiration:
 
 ```php
 class CachedProductService implements ProductService {
