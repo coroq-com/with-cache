@@ -132,15 +132,95 @@ class WithCacheTest extends TestCase {
             public function getValue(): string {
                 return $this->withCache();
             }
+            public function reset(): void {
+                $this->clearCache();
+            }
         };
 
         $cached->getValue();
         $this->assertSame(1, $origin->callCount);
 
-        $cached->clearCache();
+        $cached->reset();
 
         $cached->getValue();
         $this->assertSame(2, $origin->callCount);
+    }
+
+    public function testDeleteCacheItemDeletesSingleEntry(): void {
+        $origin = new class {
+            public int $callCount = 0;
+            public function getValue(int $id): string {
+                $this->callCount++;
+                return "result-$id";
+            }
+        };
+
+        $cache = new InMemoryCachePool();
+        $cached = new class($origin, $cache) {
+            use WithCache;
+            public function __construct(object $origin, CacheItemPoolInterface $cache) {
+                $this->setCacheOrigin($origin);
+                $this->setCachePool($cache);
+            }
+            public function getValue(int $id): string {
+                return $this->withCache();
+            }
+            public function invalidateValue(int $id): void {
+                $this->deleteCacheItem('getValue', $id);
+            }
+        };
+
+        // Populate cache for two entries
+        $cached->getValue(1);
+        $cached->getValue(2);
+        $this->assertSame(2, $origin->callCount);
+
+        // Delete only id=1
+        $cached->invalidateValue(1);
+
+        // id=1 should call origin again, id=2 should still be cached
+        $cached->getValue(1);
+        $this->assertSame(3, $origin->callCount);
+
+        $cached->getValue(2);
+        $this->assertSame(3, $origin->callCount);  // still cached
+    }
+
+    public function testDeleteCacheItemWithMultipleArguments(): void {
+        $origin = new class {
+            public int $callCount = 0;
+            public function find(string $name, int $age): string {
+                $this->callCount++;
+                return "$name-$age";
+            }
+        };
+
+        $cache = new InMemoryCachePool();
+        $cached = new class($origin, $cache) {
+            use WithCache;
+            public function __construct(object $origin, CacheItemPoolInterface $cache) {
+                $this->setCacheOrigin($origin);
+                $this->setCachePool($cache);
+            }
+            public function find(string $name, int $age): string {
+                return $this->withCache();
+            }
+            public function invalidateFind(string $name, int $age): void {
+                $this->deleteCacheItem('find', $name, $age);
+            }
+        };
+
+        $cached->find('Alice', 30);
+        $cached->find('Bob', 25);
+        $this->assertSame(2, $origin->callCount);
+
+        $cached->invalidateFind('Alice', 30);
+
+        $cached->find('Alice', 30);
+        $this->assertSame(3, $origin->callCount);
+
+        $cached->find('Bob', 25);
+        $this->assertSame(3, $origin->callCount);  // still cached
     }
 
     public function testCustomCacheKey(): void {

@@ -24,8 +24,13 @@ trait WithCache {
     return $this->cachePool;
   }
 
-  public function clearCache(): void {
+  protected function clearCache(): void {
     $this->cachePool->clear();
+  }
+
+  protected function deleteCacheItem(string $methodName, mixed ...$arguments): void {
+    $cacheKey = $this->makeCacheKey($methodName, $arguments);
+    $this->cachePool->deleteItem($cacheKey);
   }
 
   protected function makeCacheKey(string $methodName, array $arguments): string {

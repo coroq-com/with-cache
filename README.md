@@ -175,13 +175,38 @@ public static function create(): self {
 }
 ```
 
-### Clearing Cache
+### Cache Invalidation
+
+The trait provides two protected methods for cache invalidation:
+
+- `clearCache()` - clears all cached items in the pool
+- `deleteCacheItem(string $methodName, mixed ...$arguments)` - deletes a specific cached result
+
+Use these inside your cached class to invalidate stale entries:
 
 ```php
-$cachedRepository->clearCache();
+class CachedUserRepository implements UserRepository {
+    use WithCache;
+
+    // ...
+
+    public function findById(int $id): ?User {
+        return $this->withCache();
+    }
+
+    public function update(int $id, array $data): void {
+        $this->withoutCache();
+        $this->deleteCacheItem('findById', $id);
+    }
+
+    public function importFromCsv(string $path): void {
+        $this->withoutCache();
+        $this->clearCache();  // bulk operation, clear everything
+    }
+}
 ```
 
-Note: This calls `clear()` on the underlying cache pool. If you need isolated clearing per service, configure separate cache pools.
+Note: `clearCache()` calls `clear()` on the underlying cache pool. If you need isolated clearing per service, configure separate cache pools.
 
 ## License
 
